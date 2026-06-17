@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Scroll Blocker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 320px;
+      min-height: 200px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #222;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 20px;
+      height: 20px;
+      background: #e63946;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-icon svg {
+      width: 12px;
+      height: 12px;
+      fill: #fff;
+    }
+
+    .logo-text {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+
+    /* Toggle switch */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-label {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .toggle {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #333;
+      border-radius: 18px;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #888;
+      border-radius: 50%;
+      left: 3px;
+      top: 3px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle input:checked + .slider {
+      background: #e63946;
+    }
+
+    .toggle input:checked + .slider::before {
+      transform: translateX(16px);
+      background: #fff;
+    }
+
+    /* ── Current site banner ── */
+    #current-site-bar {
+      padding: 8px 16px;
+      background: #161616;
+      border-bottom: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .current-host {
+      font-size: 12px;
+      color: #aaa;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .current-host span {
+      color: #e8e8e8;
+      font-weight: 500;
+    }
+
+    #btn-add-current {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      background: #e63946;
+      color: #fff;
+    }
+
+    #btn-add-current:hover {
+      background: #c1121f;
+    }
+
+    #btn-add-current:disabled {
+      background: #2a2a2a;
+      color: #555;
+      cursor: default;
+    }
+
+    #btn-add-current.already-blocked {
+      background: #1e1e1e;
+      color: #e63946;
+      border: 1px solid #e6394640;
+    }
+
+    /* ── Domain list ── */
+    .section-label {
+      padding: 12px 16px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #555;
+    }
+
+    #domain-list {
+      list-style: none;
+      padding: 0 10px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    #domain-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #domain-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #domain-list::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 2px;
+    }
+
+    #domain-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 6px;
+      border-radius: 5px;
+      transition: background 0.1s;
+    }
+
+    #domain-list li:hover {
+      background: #1a1a1a;
+    }
+
+    .domain-name {
+      font-size: 13px;
+      color: #d0d0d0;
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+
+    .btn-remove {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: #444;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-remove:hover {
+      color: #e63946;
+      background: #1e1e1e;
+    }
+
+    /* ── Add custom domain ── */
+    .add-wrap {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px 14px;
+    }
+
+    #input-domain {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 5px;
+      color: #e8e8e8;
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+
+    #input-domain::placeholder {
+      color: #444;
+    }
+
+    #input-domain:focus {
+      border-color: #e63946;
+    }
+
+    #btn-add-manual {
+      padding: 6px 12px;
+      background: #e63946;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    #btn-add-manual:hover {
+      background: #c1121f;
+    }
+
+    /* empty state */
+    .empty {
+      text-align: center;
+      padding: 20px 16px;
+      color: #444;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <!-- scroll-block icon: mouse with X -->
+        <svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="1" width="6" height="10" rx="2" fill="none" stroke="#fff" stroke-width="1.3"/>
+          <line x1="6" y1="3" x2="6" y2="5.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="4.5" y1="8" x2="7.5" y2="8" stroke="#e63946" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Simple Scroll Blocker</span>
+    </div>
+
+    <div class="toggle-wrap">
+      <span class="toggle-label" id="toggle-status">On</span>
+      <label class="toggle">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <div id="current-site-bar">
+    <div class="current-host">Sito corrente: <span id="current-host-name">—</span></div>
+    <button id="btn-add-current" disabled>+ Aggiungi</button>
+  </div>
+
+  <div class="section-label">Domini bloccati</div>
+
+  <ul id="domain-list">
+    <li class="empty" id="empty-state">Nessun dominio bloccato.</li>
+  </ul>
+
+  <div class="add-wrap">
+    <input type="text" id="input-domain" placeholder="esempio.com" />
+    <button id="btn-add-manual">Aggiungi</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
