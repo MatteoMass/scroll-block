@@ -8,8 +8,15 @@ const inputDomain   = document.getElementById("input-domain");
 const btnAddManual  = document.getElementById("btn-add-manual");
 const btnAddCurrent = document.getElementById("btn-add-current");
 const currentHostEl = document.getElementById("current-host-name");
+const inputMessage  = document.getElementById("input-message");
+const messageHint   = document.getElementById("message-hint");
+const toggleOverlay = document.getElementById("toggle-overlay");
+
+const DEFAULT_MESSAGE = "Scroll bloccato su questo sito 🚫";
+const DEFAULT_HINT = "Mostrato quando provi a scrollare su un sito bloccato.";
 
 let currentHost = null;
+let messageSaveTimer = null;
 
 // ── Helpers ──────────────────────────────────────────────
 
@@ -74,12 +81,18 @@ function updateCurrentSiteButton(domains) {
 // ── Storage ops ───────────────────────────────────────────
 
 function load() {
-  chrome.storage.sync.get(["blockedDomains", "enabled"], (data) => {
+  chrome.storage.sync.get(["blockedDomains", "enabled", "scrollMessage", "showOverlay"], (data) => {
     const domains = data.blockedDomains || [];
     const enabled = data.enabled !== false;
 
     toggleEnabled.checked = enabled;
     toggleStatus.textContent = enabled ? "On" : "Off";
+
+    toggleOverlay.checked = data.showOverlay !== false; // default true
+
+    if (document.activeElement !== inputMessage) {
+      inputMessage.value = data.scrollMessage || "";
+    }
 
     renderList(domains);
     updateCurrentSiteButton(domains);
@@ -137,6 +150,29 @@ inputDomain.addEventListener("keydown", (e) => {
 
 btnAddCurrent.addEventListener("click", () => {
   if (currentHost) addDomain(currentHost);
+});
+
+// Toggle whether the overlay message appears while scrolling.
+toggleOverlay.addEventListener("change", () => {
+  chrome.storage.sync.set({ showOverlay: toggleOverlay.checked });
+});
+
+// Save the custom overlay message (debounced).
+inputMessage.addEventListener("input", () => {
+  if (messageSaveTimer) clearTimeout(messageSaveTimer);
+  messageSaveTimer = setTimeout(() => {
+    const message = inputMessage.value.trim();
+    chrome.storage.sync.set({ scrollMessage: message }, () => {
+      messageHint.textContent = message
+        ? "Messaggio salvato ✓"
+        : `Vuoto: verrà usato "${DEFAULT_MESSAGE}"`;
+      messageHint.classList.add("saved");
+      setTimeout(() => {
+        messageHint.textContent = DEFAULT_HINT;
+        messageHint.classList.remove("saved");
+      }, 1500);
+    });
+  }, 400);
 });
 
 // ── Init: get current tab URL ─────────────────────────────

@@ -287,6 +287,72 @@
       color: #444;
       font-size: 12px;
     }
+
+    /* ── Custom message ── */
+    .message-wrap {
+      padding: 0 16px 16px;
+      border-top: 1px solid #1e1e1e;
+    }
+
+    #input-message {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 5px;
+      color: #e8e8e8;
+      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 8px 10px;
+      outline: none;
+      resize: vertical;
+      min-height: 38px;
+      transition: border-color 0.15s;
+    }
+
+    #input-message::placeholder {
+      color: #444;
+    }
+
+    #input-message:focus {
+      border-color: #e63946;
+    }
+
+    .message-hint {
+      font-size: 10px;
+      color: #555;
+      margin-top: 5px;
+    }
+
+    .message-hint.saved {
+      color: #e63946;
+    }
+
+    /* ── Settings ── */
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 16px;
+      border-top: 1px solid #1e1e1e;
+    }
+
+    .settings-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .settings-title {
+      font-size: 12px;
+      color: #d0d0d0;
+      font-weight: 500;
+    }
+
+    .settings-sub {
+      font-size: 10px;
+      color: #555;
+    }
   </style>
 </head>
 <body>
@@ -327,6 +393,24 @@
   <div class="add-wrap">
     <input type="text" id="input-domain" placeholder="esempio.com" />
     <button id="btn-add-manual">Aggiungi</button>
+  </div>
+
+  <div class="section-label">Messaggio in sovraimpressione</div>
+  <div class="message-wrap">
+    <textarea id="input-message" rows="2" placeholder="Scroll bloccato su questo sito 🚫"></textarea>
+    <div class="message-hint" id="message-hint">Mostrato quando provi a scrollare su un sito bloccato.</div>
+  </div>
+
+  <div class="section-label">Impostazioni</div>
+  <div class="settings-row">
+    <div class="settings-text">
+      <span class="settings-title">Mostra messaggio durante lo scroll</span>
+      <span class="settings-sub">Fa comparire il messaggio al centro dello schermo.</span>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="toggle-overlay" checked />
+      <span class="slider"></span>
+    </label>
   </div>
 
   <script src="popup.js"></script>
