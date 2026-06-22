@@ -44,12 +44,12 @@ scroll-block/
 
 1. Click the toolbar icon to open the popup.
 2. Add a domain:
-   - Click **+ Aggiungi** to block the site in the current tab, or
-   - Type a domain (e.g. `esempio.com`) and press **Aggiungi** / Enter.
+   - Click **+ Add** to block the site in the current tab, or
+   - Type a domain (e.g. `example.com`) and press **Add** / Enter.
 3. Use the toggle in the header to turn blocking on or off globally.
-4. Under **Messaggio in sovraimpressione**, type the text you want shown when you
+4. Under **Overlay message**, type the text you want shown when you
    try to scroll a blocked page. It saves automatically.
-5. Under **Impostazioni**, toggle **Mostra messaggio durante lo scroll** to enable
+5. Under **Settings**, toggle **Show message while scrolling** to enable
    or disable the centered overlay message (blocking stays active regardless).
 6. Remove a domain with the **✕** button next to it.
 
@@ -71,7 +71,7 @@ scroll-block/
 | --------------- | ---------- | ------------------------------------ | ------------------------------------ |
 | `enabled`       | `boolean`  | `true`                               | Master on/off switch.                |
 | `blockedDomains`| `string[]` | `[]`                                 | Domains where scrolling is blocked.  |
-| `scrollMessage` | `string`   | `"Scroll bloccato su questo sito 🚫"`| Overlay text shown on scroll attempt.|
+| `scrollMessage` | `string`   | `"Scroll blocked on this site 🚫"`   | Overlay text shown on scroll attempt.|
 | `showOverlay`   | `boolean`  | `true`                               | Show the centered message on scroll. |
 
 ## License
