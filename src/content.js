@@ -1,6 +1,6 @@
 // content.js — injected on every page, checks if domain is blocked
 
-const DEFAULT_MESSAGE = "Scroll bloccato su questo sito 🚫";
+const DEFAULT_MESSAGE = "Scroll blocked on this site 🚫";
 
 let overlayEl = null;
 let hideTimer = null;

@@ -4,7 +4,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     chrome.storage.sync.set({
       blockedDomains: [],
       enabled: true,
-      scrollMessage: "Scroll bloccato su questo sito 🚫",
+      scrollMessage: "Scroll blocked on this site 🚫",
       showOverlay: true
     });
   }

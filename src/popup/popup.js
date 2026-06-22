@@ -12,8 +12,8 @@ const inputMessage  = document.getElementById("input-message");
 const messageHint   = document.getElementById("message-hint");
 const toggleOverlay = document.getElementById("toggle-overlay");
 
-const DEFAULT_MESSAGE = "Scroll bloccato su questo sito 🚫";
-const DEFAULT_HINT = "Mostrato quando provi a scrollare su un sito bloccato.";
+const DEFAULT_MESSAGE = "Scroll blocked on this site 🚫";
+const DEFAULT_HINT = "Shown when you try to scroll on a blocked site.";
 
 let currentHost = null;
 let messageSaveTimer = null;
@@ -53,7 +53,7 @@ function renderList(domains) {
 
     const removeBtn = document.createElement("button");
     removeBtn.className = "btn-remove";
-    removeBtn.title = "Rimuovi";
+    removeBtn.title = "Remove";
     removeBtn.innerHTML = "✕";
     removeBtn.addEventListener("click", () => removeDomain(domain));
 
@@ -70,10 +70,10 @@ function updateCurrentSiteButton(domains) {
 
   btnAddCurrent.disabled = isBlocked;
   if (isBlocked) {
-    btnAddCurrent.textContent = "Bloccato ✓";
+    btnAddCurrent.textContent = "Blocked ✓";
     btnAddCurrent.classList.add("already-blocked");
   } else {
-    btnAddCurrent.textContent = "+ Aggiungi";
+    btnAddCurrent.textContent = "+ Add";
     btnAddCurrent.classList.remove("already-blocked");
   }
 }
@@ -164,8 +164,8 @@ inputMessage.addEventListener("input", () => {
     const message = inputMessage.value.trim();
     chrome.storage.sync.set({ scrollMessage: message }, () => {
       messageHint.textContent = message
-        ? "Messaggio salvato ✓"
-        : `Vuoto: verrà usato "${DEFAULT_MESSAGE}"`;
+        ? "Message saved ✓"
+        : `Empty: "${DEFAULT_MESSAGE}" will be used`;
       messageHint.classList.add("saved");
       setTimeout(() => {
         messageHint.textContent = DEFAULT_HINT;
